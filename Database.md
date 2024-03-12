@@ -20,5 +20,25 @@ CREATE TABLE "workout_templates" ( "id" INTEGER PRIMARY KEY, "workout_name" TEXT
 ```
 ![database_v2](https://github.com/my-gym-buddy/my-gym-buddy-flutter/assets/64829298/5e20f53b-5885-4c3a-ae2d-d0e5fdf19523)
 
-### migrating from v1 to v2
+### Migrating from v1 to v2
+```sql
+CREATE TABLE IF NOT EXISTS "exercises_temp" ( "id" INTEGER PRIMARY KEY, "exercise_name" TEXT, "exercise_video" TEXT, "exercise_description" TEXT );
+CREATE TABLE IF NOT EXISTS "workout_session_temp" ( "id" INTEGER PRIMARY KEY, "workout_template_id" INTEGER, "start_time" TEXT, "duration" INTEGER, "workout_session_name" TEXT, "workout_session_note" TEXT, FOREIGN KEY("workout_template_id") REFERENCES "workout_templates"("id") );
+CREATE TABLE IF NOT EXISTS "workout_session_exercises_temp" ( "id" INTEGER PRIMARY KEY, "workout_session_id" INTEGER, "exercise_id" INTEGER, "rep_set" TEXT, "exercise_index" INTEGER, FOREIGN KEY("workout_session_id") REFERENCES "workout_session_temp"("id"), FOREIGN KEY("exercise_id") REFERENCES "exercises_temp"("id") );
+CREATE TABLE IF NOT EXISTS "workout_template_exercises_temp" ( "id" INTEGER PRIMARY KEY, "exercise_id" INTEGER, "workout_template_id" INTEGER, "rep_set" TEXT, "exercise_index" INTEGER, FOREIGN KEY("exercise_id") REFERENCES "exercises_temp"("id"), FOREIGN KEY("workout_template_id") REFERENCES "workout_templates"("id") );
 
+INSERT INTO "exercises_temp"("id", "exercise_name", "exercise_video") SELECT "id", "exercise_name", "exercise_video" FROM "exercises";
+INSERT INTO "workout_session_temp"("id", "workout_template_id", "start_time", "duration") SELECT "id", "workout_template_id", "start_time", "duration" FROM "workout_session";
+INSERT INTO "workout_session_exercises_temp"("id", "workout_session_id", "exercise_id", "rep_set", "exercise_index") SELECT "id", "workout_session_id", "exercise_id", "rep_set", "exercise_index" FROM "workout_session_exercises";
+INSERT INTO "workout_template_exercises_temp"("id", "exercise_id", "workout_template_id", "rep_set", "exercise_index") SELECT "id", "exercise_id", "workout_template_id", "rep_set", "exercise_index" FROM "workout_template_exercises";
+
+DROP TABLE IF EXISTS "exercises";
+DROP TABLE IF EXISTS "workout_session";
+DROP TABLE IF EXISTS "workout_session_exercises";
+DROP TABLE IF EXISTS "workout_template_exercises";
+
+ALTER TABLE "exercises_temp" RENAME TO "exercises";
+ALTER TABLE "workout_session_temp" RENAME TO "workout_session";
+ALTER TABLE "workout_session_exercises_temp" RENAME TO "workout_session_exercises";
+ALTER TABLE "workout_template_exercises_temp" RENAME TO "workout_template_exercises";
+```
