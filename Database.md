@@ -18,7 +18,8 @@ CREATE TABLE "workout_session_exercises" ( "id" INTEGER PRIMARY KEY, "workout_se
 CREATE TABLE "workout_template_exercises" ( "id" INTEGER PRIMARY KEY, "exercise_id" INTEGER, "workout_template_id" INTEGER, "rep_set" TEXT, "exercise_index" INTEGER, FOREIGN KEY("exercise_id") REFERENCES "exercises"("id"), FOREIGN KEY("workout_template_id") REFERENCES "workout_templates"("id") );
 CREATE TABLE "workout_templates" ( "id" INTEGER PRIMARY KEY, "workout_name" TEXT, "workout_description" TEXT, "workout_day" TEXT );
 ```
-![database_v2](https://github.com/my-gym-buddy/my-gym-buddy-flutter/assets/64829298/5e20f53b-5885-4c3a-ae2d-d0e5fdf19523)
+![database_v2](https://github.com/my-gym-buddy/my-gym-buddy-flutter/assets/64829298/ab09cc91-2366-4257-95d7-6c363a7ae93d)
+
 
 ### Migrating from v1 to v2
 ```sql
